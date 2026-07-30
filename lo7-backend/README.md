@@ -2,14 +2,16 @@
 
 Express + MongoDB (Mongoose) backend for **Career Development Learning — LO7** (backend skills with the MERN stack).
 
-## PR1 (this branch)
+## What's in this PR (PR2)
 
-Scaffold + database connection + Mongoose schemas:
+JWT authentication + middleware:
 
-- `User` — name, email, password
-- `Task` — title, description, status (`todo` | `doing` | `done`), user ref
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me` (protected — proves auth middleware)
+- `protect` middleware + central `errorHandler`
 
-Auth routes and Task CRUD come in later PRs.
+Task CRUD comes in PR3.
 
 ## Setup
 
@@ -23,8 +25,26 @@ npm run dev
 
 Health check: `GET http://localhost:5001/health` (use port `5001` — macOS often reserves `5000` for AirPlay)
 
+## Auth examples
+
+```bash
+# Register
+curl -s -X POST http://127.0.0.1:5001/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Barsha","email":"barsha@example.com","password":"secret123"}'
+
+# Login
+curl -s -X POST http://127.0.0.1:5001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"barsha@example.com","password":"secret123"}'
+
+# Me (replace TOKEN)
+curl -s http://127.0.0.1:5001/api/auth/me \
+  -H "Authorization: Bearer TOKEN"
+```
+
 ## Screenshot ideas (LO7 evidence)
 
-- `src/models/User.js` and `src/models/Task.js` (database schema)
-- `src/config/db.js` + server boot log showing MongoDB connected
-- Project folder structure under `lo7-backend/src/`
+- `src/routes/authRoutes.js` + `src/controllers/authController.js`
+- `src/middleware/auth.js` and `src/middleware/errorHandler.js`
+- Register / login / `/me` responses in Postman or terminal
