@@ -21,7 +21,7 @@ npm install
 npm run dev
 ```
 
-Health check: `GET http://localhost:5000/health`
+Health check: `GET http://localhost:5001/health` (use port `5001` — macOS often reserves `5000` for AirPlay)
 
 ## Screenshot ideas (LO7 evidence)
 
