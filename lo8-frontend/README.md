@@ -2,16 +2,27 @@
 
 React UI for **Career Development Learning — LO8** (frontend + UI design with React). Talks to the LO7 Task Manager API in [`../lo7-backend`](../lo7-backend).
 
-## PR1 (this branch)
+## PR2 (this branch)
 
-Scaffold + UI shell:
+Auth with React hooks / context:
 
-- Vite + React
-- React Router pages: `/`, `/login`, `/register`, `/tasks`
-- Shared layout + responsive base styles
-- Auth forms and task CRUD come in PR2 / PR3
+- `AuthContext` — login, register, logout, bootstrap `/me`
+- API client with JWT in `localStorage`
+- Login / Register forms
+- Protected `/tasks` + guest-only auth pages
+
+Task CRUD UI comes in PR3.
 
 ## Setup
+
+Terminal 1 — backend:
+
+```bash
+cd lo7-backend
+npm run dev
+```
+
+Terminal 2 — frontend:
 
 ```bash
 cd lo8-frontend
@@ -20,11 +31,11 @@ npm install
 npm run dev
 ```
 
-App: `http://localhost:5173`  
-API URL (later PRs): `VITE_API_URL` → `http://127.0.0.1:5001`
+- App: `http://localhost:5173`
+- API: `VITE_API_URL=http://127.0.0.1:5001`
 
-## Screenshot ideas (early)
+## Screenshot ideas (LO8)
 
-- Browser shell / home panel
-- `src/App.jsx` routing
-- `src/components/AppLayout.jsx` layout component
+- Login / Register UI in the browser
+- `src/context/AuthContext.jsx` (hooks + state)
+- `src/api/client.js` + `src/pages/LoginPage.jsx`

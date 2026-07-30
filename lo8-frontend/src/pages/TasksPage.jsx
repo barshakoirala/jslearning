@@ -3,9 +3,10 @@ export default function TasksPage() {
     <section className="panel">
       <h1>Tasks</h1>
       <p>
-        Task list UI hooked to <code>/api/tasks</code> comes in PR3.
+        You are authenticated. Full task CRUD UI wired to{" "}
+        <code>/api/tasks</code> comes in PR3.
       </p>
-      <span className="badge">Placeholder</span>
+      <span className="badge">Protected · placeholder</span>
     </section>
   );
 }

@@ -1,7 +1,11 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 import "../styles/layout.css";
+import "../styles/forms.css";
 
 export default function AppLayout() {
+  const { user, isAuthenticated, logout } = useAuth();
+
   return (
     <div className="app-shell">
       <header className="site-header">
@@ -9,9 +13,20 @@ export default function AppLayout() {
           TaskFlow
         </NavLink>
         <nav className="nav-links" aria-label="Main">
-          <NavLink to="/login">Login</NavLink>
-          <NavLink to="/register">Register</NavLink>
-          <NavLink to="/tasks">Tasks</NavLink>
+          {isAuthenticated ? (
+            <>
+              <span className="user-chip">Hi, {user?.name}</span>
+              <NavLink to="/tasks">Tasks</NavLink>
+              <button className="btn btn-ghost" type="button" onClick={logout}>
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <NavLink to="/login">Login</NavLink>
+              <NavLink to="/register">Register</NavLink>
+            </>
+          )}
         </nav>
       </header>
 
