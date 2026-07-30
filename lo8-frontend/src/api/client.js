@@ -54,3 +54,12 @@ export const authApi = {
     apiRequest("/api/auth/login", { method: "POST", body: payload }),
   me: () => apiRequest("/api/auth/me"),
 };
+
+export const tasksApi = {
+  list: () => apiRequest("/api/tasks"),
+  create: (payload) =>
+    apiRequest("/api/tasks", { method: "POST", body: payload }),
+  update: (id, payload) =>
+    apiRequest(`/api/tasks/${id}`, { method: "PUT", body: payload }),
+  remove: (id) => apiRequest(`/api/tasks/${id}`, { method: "DELETE" }),
+};
