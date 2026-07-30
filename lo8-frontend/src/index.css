@@ -1,0 +1,64 @@
+:root {
+  --bg: #e8eef2;
+  --bg-accent: #d4e4dc;
+  --surface: #f7fafb;
+  --ink: #1a2b33;
+  --muted: #5a6f7a;
+  --line: #c5d2d9;
+  --brand: #0f6e56;
+  --brand-soft: #c8ebe0;
+  --danger: #9b2c2c;
+  --radius: 12px;
+  --shadow: 0 12px 40px rgba(26, 43, 51, 0.08);
+  font-family: "Manrope", system-ui, sans-serif;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink);
+  background-color: var(--bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, var(--bg-accent), transparent),
+    radial-gradient(ellipse 60% 40% at 100% 0%, #c5d8e8, transparent),
+    var(--bg);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+.brand {
+  font-family: "Syne", sans-serif;
+  letter-spacing: -0.02em;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
