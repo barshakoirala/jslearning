@@ -215,3 +215,13 @@
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+.task-card.is-pending {
+  opacity: 0.75;
+}
+
+.pending-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--brand);
+}

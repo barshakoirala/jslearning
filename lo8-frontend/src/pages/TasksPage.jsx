@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { tasksApi } from "../api/client.js";
+import { isAbortError, runAsync } from "../utils/async.js";
 import "../styles/forms.css";
 import "../styles/tasks.css";
 
@@ -16,22 +17,47 @@ export default function TasksPage() {
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [pendingIds, setPendingIds] = useState({});
 
-  async function loadTasks() {
-    setError("");
-    setLoading(true);
-    try {
-      const data = await tasksApi.list();
-      setTasks(data.tasks || []);
-    } catch (err) {
-      setError(err.message || "Failed to load tasks");
-    } finally {
-      setLoading(false);
-    }
+  function setTaskPending(taskId, action, isPending) {
+    setPendingIds((prev) => {
+      const next = { ...prev };
+      const key = `${taskId}:${action}`;
+      if (isPending) next[key] = true;
+      else delete next[key];
+      return next;
+    });
+  }
+
+  function isTaskPending(taskId, action) {
+    return Boolean(pendingIds[`${taskId}:${action}`]);
   }
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTasks() {
+      setError("");
+      setLoading(true);
+
+      try {
+        const data = await runAsync(() =>
+          tasksApi.list({ signal: controller.signal })
+        );
+        setTasks(data.tasks || []);
+      } catch (err) {
+        if (isAbortError(err)) return;
+        setError(err.message || "Failed to load tasks");
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
     loadTasks();
+
+    return () => controller.abort();
   }, []);
 
   const statusCounts = useMemo(() => {
@@ -61,11 +87,13 @@ export default function TasksPage() {
     setSaving(true);
 
     try {
-      const data = await tasksApi.create({
-        title: title.trim(),
-        description: description.trim(),
-        status,
-      });
+      const data = await runAsync(() =>
+        tasksApi.create({
+          title: title.trim(),
+          description: description.trim(),
+          status,
+        })
+      );
       setTasks((prev) => [data.task, ...prev]);
       setTitle("");
       setDescription("");
@@ -79,24 +107,33 @@ export default function TasksPage() {
 
   async function handleStatusChange(taskId, nextStatus) {
     setError("");
+    setTaskPending(taskId, "update", true);
+
     try {
-      const data = await tasksApi.update(taskId, { status: nextStatus });
+      const data = await runAsync(() =>
+        tasksApi.update(taskId, { status: nextStatus })
+      );
       setTasks((prev) =>
         prev.map((task) => (task._id === taskId ? data.task : task))
       );
     } catch (err) {
       setError(err.message || "Failed to update task");
+    } finally {
+      setTaskPending(taskId, "update", false);
     }
   }
 
   async function handleDelete(taskId) {
     if (!window.confirm("Delete this task?")) return;
     setError("");
+    setTaskPending(taskId, "delete", true);
+
     try {
-      await tasksApi.remove(taskId);
+      await runAsync(() => tasksApi.remove(taskId));
       setTasks((prev) => prev.filter((task) => task._id !== taskId));
     } catch (err) {
       setError(err.message || "Failed to delete task");
+      setTaskPending(taskId, "delete", false);
     }
   }
 
@@ -107,7 +144,7 @@ export default function TasksPage() {
           <h1>Tasks</h1>
           <p>Create, update, and track work via the LO7 API.</p>
         </div>
-        <span className="badge">LO10 · dynamic filters</span>
+        <span className="badge">LO10 · async UX</span>
       </div>
 
       {error ? <p className="form-error">{error}</p> : null}
@@ -205,47 +242,63 @@ export default function TasksPage() {
         </div>
       ) : (
         <ul className="task-list">
-          {filteredTasks.map((task) => (
-            <li key={task._id} className="task-card">
-              <div>
-                <h2>{task.title}</h2>
-                {task.description ? (
-                  <p className="desc">{task.description}</p>
-                ) : null}
-                <div className="task-meta">
-                  <span className={`status-pill status-${task.status}`}>
-                    {task.status}
-                  </span>
-                </div>
-              </div>
+          {filteredTasks.map((task) => {
+            const updating = isTaskPending(task._id, "update");
+            const deleting = isTaskPending(task._id, "delete");
+            const busy = updating || deleting;
 
-              <div className="task-actions">
-                <label className="field" style={{ margin: 0 }}>
-                  <span className="visually-hidden">Change status</span>
-                  <select
-                    aria-label={`Status for ${task.title}`}
-                    value={task.status}
-                    onChange={(e) =>
-                      handleStatusChange(task._id, e.target.value)
-                    }
+            return (
+              <li
+                key={task._id}
+                className={`task-card ${busy ? "is-pending" : ""}`}
+              >
+                <div>
+                  <h2>{task.title}</h2>
+                  {task.description ? (
+                    <p className="desc">{task.description}</p>
+                  ) : null}
+                  <div className="task-meta">
+                    <span className={`status-pill status-${task.status}`}>
+                      {task.status}
+                    </span>
+                    {busy ? (
+                      <span className="pending-label">
+                        {deleting ? "Deleting…" : "Updating…"}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="task-actions">
+                  <label className="field" style={{ margin: 0 }}>
+                    <span className="visually-hidden">Change status</span>
+                    <select
+                      aria-label={`Status for ${task.title}`}
+                      value={task.status}
+                      disabled={busy}
+                      onChange={(e) =>
+                        handleStatusChange(task._id, e.target.value)
+                      }
+                    >
+                      {STATUSES.map((value) => (
+                        <option key={value} value={value}>
+                          {value}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    className="btn btn-danger"
+                    type="button"
+                    disabled={busy}
+                    onClick={() => handleDelete(task._id)}
                   >
-                    {STATUSES.map((value) => (
-                      <option key={value} value={value}>
-                        {value}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  className="btn btn-danger"
-                  type="button"
-                  onClick={() => handleDelete(task._id)}
-                >
-                  Delete
-                </button>
-              </div>
-            </li>
-          ))}
+                    {deleting ? "Deleting…" : "Delete"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

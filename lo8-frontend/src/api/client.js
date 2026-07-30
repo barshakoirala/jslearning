@@ -13,7 +13,10 @@ export function clearToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
-export async function apiRequest(path, { method = "GET", body, token } = {}) {
+export async function apiRequest(
+  path,
+  { method = "GET", body, token, signal } = {}
+) {
   const headers = { "Content-Type": "application/json" };
   const authToken = token ?? getToken();
 
@@ -25,6 +28,7 @@ export async function apiRequest(path, { method = "GET", body, token } = {}) {
     method,
     headers,
     body: body ? JSON.stringify(body) : undefined,
+    signal,
   });
 
   let data = null;
@@ -56,7 +60,7 @@ export const authApi = {
 };
 
 export const tasksApi = {
-  list: () => apiRequest("/api/tasks"),
+  list: ({ signal } = {}) => apiRequest("/api/tasks", { signal }),
   create: (payload) =>
     apiRequest("/api/tasks", { method: "POST", body: payload }),
   update: (id, payload) =>
