@@ -12,3 +12,7 @@ TaskFlow UI (auth + task board) in [`lo8-frontend/`](lo8-frontend/). See that RE
 ## LO9 — Git and GitHub
 
 Branch strategy, Git notes, and evidence checklist in [`lo9-git-workflow/`](lo9-git-workflow/).
+
+## LO10 — JavaScript (MERN)
+
+ES6 / async / API notes and screenshot checklist in [`lo10-javascript/`](lo10-javascript/). Dynamic filters and async UX live in [`lo8-frontend/`](lo8-frontend/).
