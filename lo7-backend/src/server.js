@@ -3,6 +3,7 @@ import express from "express";
 import cors from "cors";
 import { connectDB } from "./config/db.js";
 import authRoutes from "./routes/authRoutes.js";
+import taskRoutes from "./routes/taskRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -15,11 +16,12 @@ app.get("/health", (_req, res) => {
   res.json({
     status: "ok",
     message: "LO7 Task Manager API is running",
-    phase: "PR2 auth + middleware",
+    phase: "PR3 task CRUD + docs",
   });
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api/tasks", taskRoutes);
 
 app.use(errorHandler);
 
