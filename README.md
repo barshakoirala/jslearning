@@ -1,2 +1,2 @@
 # jslearning
-learning JS 
+learning JS
